@@ -12,10 +12,14 @@ python3 -m unittest discover -s scripts/dot_ball_pressure -v
 
 ```bash
 python3 scripts/dot_ball_pressure/build.py \
-  --archive /tmp/critt-t20s_male_json.zip --retrieved 2026-11-23
+  --archive /tmp/critt-t20s_male_json.zip --retrieved 2026-11-29
 ```
 
-今回のZIPのSHA-256は `102586ea122793aafc645e05d6a598b9fff0746935e39b77f2d6f153bc385086`。取得日とハッシュは出力にも記録する。公開ZIPは更新されるため、同一結果の再現には取得済みの同一ZIPを使う。回帰を省く確認用の実行では `--descriptive-only --output /tmp/critt-dot-ball-descriptive.json` を追加する。既定の出力先では `data/dot-ball-pressure.json` と、同じ集計を含むローカル閲覧用の `data/dot-ball-pressure-local.js` を生成する。
+今回のZIPのSHA-256は `3f6bdcf0d1d5d98c483c4ded0775962ee7bbb768374a25ee8ddbf79efc03a39c`。取得日とハッシュは出力にも記録する。公開ZIPは更新されるため、同一結果の再現には取得済みの同一ZIPを使う。回帰を省く確認用の実行では `--descriptive-only --output /tmp/critt-dot-ball-descriptive.json` を追加する。既定の出力先では `data/dot-ball-pressure.json` と、同じ集計を含むローカル閲覧用の `data/dot-ball-pressure-local.js` を生成する。
+
+## 版を固定した独立監査
+
+`python3 scripts/dot_ball_pressure/audit.py /path/to/saved.zip` で、公開JSONのハッシュと一致するZIPを検証する。異なる版では停止する。旧版を検証する場合は対応する旧JSONを `--release` で指定する。各投球から直前5球を逆向きに読み、集計器をインポートせずに各セルの件数を比較する。さらに試合を復元抽出し、同一試合の両条件を同じ複製に含めて割合の差を検証する。
 
 ## 集計と確認
 

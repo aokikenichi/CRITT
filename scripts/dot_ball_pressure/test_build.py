@@ -87,6 +87,17 @@ class DeliveryTests(unittest.TestCase):
                 archive.writestr("1.json", json.dumps(match(first, second, super_over)))
                 archive.writestr("2.json", json.dumps(match(third)))
             result = build(path, "2026-11-23", fit_model=False)
+            # The opponent-only innings outside Japan's batting dates belongs
+            # in the full archive, but not in either date-matched reference.
+            outside = match(second)
+            outside["info"]["dates"] = ["2021-12-31"]
+            with ZipFile(path, "a") as archive:
+                archive.writestr("3.json", json.dumps(outside))
+            extended = build(path, "2026-11-23", fit_model=False)["groups"]
+            self.assertEqual(extended["world"]["all"]["all"]["n"], 13)
+            self.assertEqual(extended["world-jp-period"]["all"]["all"]["n"], 10)
+            self.assertEqual(extended["world-ex-japan-jp-period"]["all"]["all"]["n"], 3)
+
 
         m, groups = result["metadata"], result["groups"]
         self.assertEqual((m["matches"], m["deliveries"], m["legal"], m["withheldMatches"]), (2, 10, 9, 2))

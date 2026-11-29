@@ -4,7 +4,7 @@ const streaks = ["0", "1", "2", "3", "4", "5+"];
 const runBins = ["0", "1", "2", "3", "4", "5", "6", "7+"];
 const labels = {
   dot: "次球もドット", wicket: "次球でアウト", score: "次球で得点",
-  boundary: "次球でバウンダリー", escape: "2球以内に得点",
+  boundary: "次球でバウンダリー", escape: "2球以内にチーム得点",
 };
 const phases = { all: "全体", powerplay: "Powerplay", middle: "Middle", death: "Death" };
 const priority = {
@@ -70,7 +70,7 @@ function renderNext() {
     i >= 5 - length ? '<span class="ball">·</span>' : '<span class="ball empty"></span>').join("");
   $("next-sample").textContent = `${phases[state.phase]}・直前 ${balls(state.streak)} ／ ${fmt(c.n)}投球・${fmt(c.matches)}試合`;
 
-  const cards = [["wicket", "アウト"], ["score", "得点"], ["boundary", "バウンダリー"], ["escape", "2球以内に脱出"]];
+  const cards = [["wicket", "アウト"], ["score", "得点"], ["boundary", "バウンダリー"], ["escape", "2球以内にチーム得点"]];
   $("next-metrics").innerHTML = cards.map(([metric, label]) => {
     const n = metric === "escape" ? c.escapeN : c.n;
     return `<div class="metric ${metric}"><strong>${share(c.metrics[metric][0], n)}</strong><span>${label}</span></div>`;
@@ -132,7 +132,7 @@ function renderComparison(id, groups, names, key) {
   }).join("");
   const measurements = [
     ["frequency", key === "0" ? "直前0球の割合" : key === "any" ? "連鎖の発生頻度" : balls(key) + "の連鎖の頻度"],
-    ["wicket", "次球でアウト"], ["score", "次球で得点"], ["escape", "2球以内に得点して脱出"],
+    ["wicket", "次球でアウト"], ["score", "次球で得点"], ["escape", "2球以内にチーム得点"],
   ];
   const cards = measurements.map(([metric, label]) => {
     const scale = metric === "wicket" ? wicketScale(context) : 1;
@@ -155,7 +155,7 @@ function renderComparisons() {
   const a = $("team-a").value, b = $("team-b").value;
   renderComparison("country-chart", [`team:${a}`, `team:${b}`], [teamName(a), teamName(b)], key);
   const exclude = $("exclude-japan").checked;
-  renderComparison("japan-chart", ["team:Japan", exclude ? "world-ex-japan" : "world"],
+  renderComparison("japan-chart", ["team:Japan", exclude ? "world-ex-japan-jp-period" : "world-jp-period"],
     ["日本", exclude ? "世界（日本の打撃を除く）" : "世界全体"], key);
 }
 

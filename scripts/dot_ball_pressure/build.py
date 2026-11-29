@@ -192,6 +192,7 @@ def build(archive, retrieved, fit_model=True):
     listed, played, batting = Counter(), Counter(), Counter()
     dates, versions = [], set()
     audit = Counter()
+    match_dates = {}
     sequences = []
     team_dates = defaultdict(list)
     seen = set()
@@ -247,6 +248,7 @@ def build(archive, retrieved, fit_model=True):
             played.update(teams)
             batting.update(batting_teams)
             dates.append(match_date)
+            match_dates[match] = match_date
             if "Japan" in batting_teams:
                 japan_batting_opponents[team_b if team_a == "Japan" else team_a] += 1
             for team in batting_teams:
@@ -265,6 +267,18 @@ def build(archive, retrieved, fit_model=True):
     if not dates:
         raise ValueError("No recorded T20I deliveries")
     groups = ["world", "world-ex-japan", *(f"team:{team}" for team in sorted(listed))]
+    japan_dates = team_dates.get("Japan", [])
+    if japan_dates:
+        for source_group in ("world", "world-ex-japan"):
+            target = source_group + "-jp-period"
+            groups.append(target)
+            start, end = min(japan_dates), max(japan_dates)
+            for phase in PHASES:
+                for bucket in BUCKETS:
+                    cells[target, phase, bucket] = {
+                        match: counts for match, counts in cells[source_group, phase, bucket].items()
+                        if start <= match_dates[match] <= end
+                    }
     countries = {
         team: {"archiveMatches": listed[team], "matches": played[team], "battingMatches": batting[team],
                "from": min(team_dates[team], default=None), "to": max(team_dates[team], default=None)}
@@ -287,7 +301,7 @@ def build(archive, retrieved, fit_model=True):
         },
         "japanVsRestAny": {
             metric: contrast(cells, [(1, ("team:Japan", "all", "any")),
-                                     (-1, ("world-ex-japan", "all", "any"))], metric)
+                                     (-1, ("world-ex-japan-jp-period", "all", "any"))], metric)
             for metric in ("wicket", "score", "escape")
         },
     }
